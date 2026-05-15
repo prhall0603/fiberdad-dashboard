@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Connected Accounts — Fiber Dad{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Connected Accounts</div>
+    <div class="page-subtitle">Connect social media accounts to publish content from this dashboard.</div>
+  </div>
+</div>
+
+{% if error %}
+<div style="background:#fee2e2;border:1px solid #fca5a5;border-radius:6px;padding:10px;margin-bottom:16px;font-size:12px;color:#991b1b">
+  ⚠️ Connection failed: {{ error | replace('_', ' ') }}. Please try again.
+</div>
+{% endif %}
+
+<!-- Facebook -->
+<div class="platform-card {% if tokens.facebook %}connected{% endif %}">
+  <div class="platform-logo facebook">f</div>
+  <div class="platform-info">
+    <div class="platform-name">Facebook Page</div>
+    <div class="platform-status">
+      <div class="status-dot {% if tokens.facebook %}connected{% endif %}"></div>
+      <span class="status-text {% if tokens.facebook %}connected{% endif %}">
+        {% if tokens.facebook %}Connected · {{ tokens.facebook.page_name }}{% else %}Not connected{% endif %}
+      </span>
+    </div>
+    {% if tokens.facebook %}
+      <div class="platform-meta">
+        Permissions: pages_manage_posts, pages_read_engagement
+        {% if tokens.facebook.expires_at %}
+          · Expires {{ tokens.facebook.expires_at.strftime('%b %d, %Y') }}
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+  <div style="display:flex;gap:8px">
+    {% if tokens.facebook %}
+      <form hx-post="/auth/refresh/facebook" hx-target="body" hx-push-url="true">
+        <button type="submit" class="btn btn-sm btn-secondary">Refresh Token</button>
+      </form>
+      <form hx-post="/auth/disconnect/facebook" hx-target="body" hx-push-url="true"
+            hx-confirm="Disconnect Facebook? You'll need to reconnect to publish.">
+        <button type="submit" class="btn btn-sm btn-danger">Disconnect</button>
+      </form>
+    {% else %}
+      <a href="/auth/connect/facebook" class="btn btn-primary btn-sm">Connect →</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- YouTube -->
+<div class="platform-card {% if tokens.youtube %}connected{% endif %}">
+  <div class="platform-logo youtube">▶</div>
+  <div class="platform-info">
+    <div class="platform-name">YouTube Channel</div>
+    <div class="platform-status">
+      <div class="status-dot {% if tokens.youtube %}connected{% endif %}"></div>
+      <span class="status-text {% if tokens.youtube %}connected{% endif %}">
+        {% if tokens.youtube %}Connected · {{ tokens.youtube.page_name }}{% else %}Not connected{% endif %}
+      </span>
+    </div>
+    {% if tokens.youtube %}
+      <div class="platform-meta">Permissions: youtube.upload · Token auto-refreshes</div>
+    {% endif %}
+  </div>
+  <div style="display:flex;gap:8px">
+    {% if tokens.youtube %}
+      <form hx-post="/auth/disconnect/youtube" hx-target="body" hx-push-url="true"
+            hx-confirm="Disconnect YouTube?">
+        <button type="submit" class="btn btn-sm btn-danger">Disconnect</button>
+      </form>
+    {% else %}
+      <a href="/auth/connect/youtube" class="btn btn-primary btn-sm">Connect →</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- LinkedIn -->
+<div class="platform-card {% if tokens.linkedin %}connected{% endif %}">
+  <div class="platform-logo linkedin">in</div>
+  <div class="platform-info">
+    <div class="platform-name">LinkedIn</div>
+    <div class="platform-status">
+      <div class="status-dot {% if tokens.linkedin %}connected{% endif %}"></div>
+      <span class="status-text {% if tokens.linkedin %}connected{% endif %}">
+        {% if tokens.linkedin %}Connected · {{ tokens.linkedin.page_name }}{% else %}Not connected{% endif %}
+      </span>
+    </div>
+    {% if not tokens.linkedin %}
+      <div class="platform-warning">⚠️ Personal profile posting requires LinkedIn Marketing Developer Program approval. <a href="https://developer.linkedin.com" target="_blank" style="color:#d97706">Apply here →</a></div>
+    {% else %}
+      <div class="platform-meta">Permissions: w_member_social</div>
+    {% endif %}
+  </div>
+  <div style="display:flex;gap:8px">
+    {% if tokens.linkedin %}
+      <form hx-post="/auth/disconnect/linkedin" hx-target="body" hx-push-url="true"
+            hx-confirm="Disconnect LinkedIn?">
+        <button type="submit" class="btn btn-sm btn-danger">Disconnect</button>
+      </form>
+    {% else %}
+      <a href="/auth/connect/linkedin" class="btn btn-primary btn-sm">Connect →</a>
+    {% endif %}
+  </div>
+</div>
+
+<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:12px;font-size:11px;color:#166534;margin-top:4px">
+  <strong>How it works:</strong> Clicking "Connect →" takes you to the platform's login page. After you approve, you're redirected back here and the token is saved encrypted in the database. Facebook tokens expire every 60 days — click "Refresh Token" before they expire.
+</div>
+{% endblock %}
