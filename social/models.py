@@ -24,3 +24,15 @@ class ContentDraft(SQLModel, table=True):
     status: str = "draft"         # "draft", "approved", "filmed"
     post_id: Optional[int] = Field(default=None, foreign_key="post.id")
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PlatformToken(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    platform: str                        # "facebook", "youtube", "linkedin"
+    access_token: str                    # Fernet-encrypted
+    refresh_token: Optional[str] = None  # Fernet-encrypted
+    expires_at: Optional[datetime] = None
+    page_id: Optional[str] = None        # FB Page ID or YT channel ID
+    page_name: Optional[str] = None      # Display name shown in settings UI
+    scope: Optional[str] = None          # Granted permission scopes
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
