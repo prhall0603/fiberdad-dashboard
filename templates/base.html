@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}The Fiber Dad{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <img src="https://thefiberdad.com/images/logo-fiberdad.png"
+         alt="Fiber Dad"
+         onerror="this.style.display='none'">
+    <div>
+      <div class="sidebar-brand-name">Fiber Dad</div>
+      <div class="sidebar-brand-sub">Dashboard</div>
+    </div>
+  </div>
+
+  <div class="nav-label">Overview</div>
+  <a href="/" class="nav-link {% if active == 'dashboard' %}active{% endif %}">🏠 Home</a>
+
+  <div class="nav-label">Business</div>
+  <a href="/crm/" class="nav-link {% if active == 'crm' %}active{% endif %}">👥 CRM</a>
+  <a href="/social/" class="nav-link {% if active == 'social' %}active{% endif %}">📅 Schedule</a>
+
+  <div class="nav-label">Create</div>
+  <a href="/content/" class="nav-link {% if active == 'content' %}active{% endif %}">✍️ Content</a>
+
+  <div class="sidebar-spacer"></div>
+  <a href="#" class="nav-link">⚙️ Settings</a>
+</nav>
+
+<main class="main">
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

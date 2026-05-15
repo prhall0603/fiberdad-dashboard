@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Fiber Dad{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Dashboard</div>
+    <div class="page-subtitle">Welcome back, Paul</div>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card blue">
+    <div class="stat-label">Active Leads</div>
+    <div class="stat-value">{{ active_leads }}</div>
+    <div class="stat-sub">in pipeline</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Posts Scheduled</div>
+    <div class="stat-value">{{ posts_scheduled }}</div>
+    <div class="stat-sub">upcoming</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-label">Content Drafts</div>
+    <div class="stat-value">{{ content_drafts }}</div>
+    <div class="stat-sub">in progress</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-label">Follow-ups Due</div>
+    <div class="stat-value {% if followups_due > 0 %}red{% endif %}">{{ followups_due }}</div>
+    {% if followups_due > 0 %}
+      <div class="stat-sub red">today</div>
+    {% else %}
+      <div class="stat-sub">none today</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="bottom-grid">
+  <div class="panel">
+    <div class="panel-title">Posts going out today</div>
+    {% if posts_today %}
+      {% for post in posts_today %}
+        <div class="list-row">
+          {% for platform in post.platforms | from_json %}
+            <span class="badge badge-{{ platform }}">{{ platform }}</span>
+          {% endfor %}
+          <span class="list-row-name">{{ post.title }}</span>
+          <span class="list-row-meta">{{ post.scheduled_at.strftime('%I:%M %p') if post.scheduled_at }}</span>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="list-row"><span class="list-row-meta">No posts scheduled for today</span></div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Follow up today</div>
+    {% if followup_contacts %}
+      {% for contact in followup_contacts %}
+        <div class="list-row {% if contact.next_followup and contact.next_followup <= today %}overdue{% endif %}">
+          <span class="list-row-name">{{ contact.name }}</span>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="list-row"><span class="list-row-meta">Nothing due today 🎉</span></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
