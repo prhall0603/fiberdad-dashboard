@@ -1,0 +1,35 @@
+<div class="add-panel">
+  <div class="add-panel-title">Add New Contact</div>
+  <form
+    hx-post="/crm/contacts"
+    hx-target="#contact-list"
+    hx-swap="outerHTML"
+    hx-on::after-request="document.getElementById('add-contact-panel').innerHTML=''"
+  >
+    <div class="form-row form-row-3">
+      <input class="form-input" name="name" placeholder="Full name *" required>
+      <input class="form-input" name="phone" placeholder="Phone number">
+      <input class="form-input" name="email" placeholder="Email">
+    </div>
+    <div class="form-row form-row-3-1">
+      <input class="form-input" name="service_interest" placeholder="Service interest (WiFi, NAS, cameras…)">
+      <select class="form-input" name="source">
+        <option value="">Source…</option>
+        <option>TikTok</option>
+        <option>Facebook</option>
+        <option>YouTube</option>
+        <option>LinkedIn</option>
+        <option>Referral</option>
+        <option>Website</option>
+        <option>Phone</option>
+        <option>Other</option>
+      </select>
+      <input class="form-input" type="date" name="next_followup">
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="submit" class="btn btn-primary">Save Contact</button>
+      <button type="button" class="btn btn-secondary"
+        onclick="document.getElementById('add-contact-panel').innerHTML=''">Cancel</button>
+    </div>
+  </form>
+</div>

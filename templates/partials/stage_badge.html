@@ -1,0 +1,16 @@
+<select
+  class="stage-badge stage-{{ contact.stage if contact.status == 'lead' else 'client' }}"
+  name="stage"
+  hx-patch="/crm/contact/{{ contact.id }}/stage"
+  hx-target="#stage-badge-{{ contact.id }}"
+  hx-swap="outerHTML"
+  id="stage-badge-{{ contact.id }}"
+>
+  {% set current = contact.stage if contact.status == 'lead' else 'client' %}
+  <option value="new"       {% if current == 'new' %}selected{% endif %}>New</option>
+  <option value="quoted"    {% if current == 'quoted' %}selected{% endif %}>Quoted</option>
+  <option value="booked"    {% if current == 'booked' %}selected{% endif %}>Booked</option>
+  <option value="done"      {% if current == 'done' %}selected{% endif %}>Done</option>
+  <option value="follow-up" {% if current == 'follow-up' %}selected{% endif %}>Follow-up</option>
+  <option value="client"    {% if current == 'client' %}selected{% endif %}>✓ Client</option>
+</select>

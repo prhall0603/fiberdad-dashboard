@@ -1,0 +1,23 @@
+<div class="job-row" id="job-{{ job.id }}">
+  <div class="job-service">{{ job.service }}</div>
+  {% if job.quote_amount %}
+    <div class="job-amount">${{ "%.0f"|format(job.quote_amount) }}</div>
+  {% endif %}
+  <div>
+    <select
+      class="stage-badge stage-{{ job.status }}"
+      style="font-size:9px;padding:2px 6px"
+      hx-patch="/crm/contact/{{ job.contact_id }}/jobs/{{ job.id }}"
+      hx-target="#job-{{ job.id }}"
+      hx-swap="outerHTML"
+      name="status"
+    >
+      <option value="quoted" {% if job.status == 'quoted' %}selected{% endif %}>Quoted</option>
+      <option value="booked" {% if job.status == 'booked' %}selected{% endif %}>Booked</option>
+      <option value="done"   {% if job.status == 'done' %}selected{% endif %}>Done ✓</option>
+    </select>
+  </div>
+  {% if job.scheduled_date %}
+    <div style="font-size:10px;color:#64748b">{{ job.scheduled_date.strftime('%b %d') }}</div>
+  {% endif %}
+</div>

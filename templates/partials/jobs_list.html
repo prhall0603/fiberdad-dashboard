@@ -1,0 +1,7 @@
+{% if jobs %}
+  {% for job in jobs %}
+    {% include "partials/job_item.html" %}
+  {% endfor %}
+{% else %}
+  <div style="color:#94a3b8;font-size:11px;text-align:center;padding:12px 0">No jobs yet</div>
+{% endif %}

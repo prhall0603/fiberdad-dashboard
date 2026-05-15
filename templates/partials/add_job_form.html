@@ -1,0 +1,31 @@
+<div style="border-top:1px solid #f1f5f9;padding-top:10px;margin-top:8px">
+  <form
+    hx-post="/crm/contact/{{ contact_id }}/jobs"
+    hx-target="#jobs-section"
+    hx-swap="innerHTML"
+    hx-on::after-request="document.getElementById('add-job-panel').innerHTML=''"
+  >
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <select class="form-input" name="service">
+        <option value="">Service type *</option>
+        <option>WiFi Install</option>
+        <option>Mesh Setup</option>
+        <option>NAS / Plex</option>
+        <option>Smart Home</option>
+        <option>Security Cameras</option>
+        <option>Computer Repair</option>
+        <option>Network Design</option>
+        <option>Other</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <input class="form-input" type="number" name="quote_amount" placeholder="Quote $" step="0.01" min="0">
+        <input class="form-input" type="date" name="scheduled_date">
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="submit" class="btn btn-primary btn-sm">Add Job</button>
+        <button type="button" class="btn btn-secondary btn-sm"
+          onclick="document.getElementById('add-job-panel').innerHTML=''">Cancel</button>
+      </div>
+    </div>
+  </form>
+</div>

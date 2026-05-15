@@ -1,0 +1,28 @@
+<tr id="row-{{ contact.id }}">
+  <td>
+    <div class="contact-name">{{ contact.name }}</div>
+    <div class="contact-meta">
+      {% if contact.phone %}📞 {{ contact.phone }}{% endif %}
+      {% if contact.email and contact.phone %} · {% endif %}
+      {% if contact.email %}✉ {{ contact.email }}{% endif %}
+    </div>
+  </td>
+  <td>{{ contact.source or '—' }}</td>
+  <td>
+    {% include "partials/stage_badge.html" %}
+  </td>
+  <td>
+    {% if contact.next_followup %}
+      {% if contact.next_followup <= today %}
+        <span class="overdue-date">{{ contact.next_followup.strftime('%b %d') }} ⚠️</span>
+      {% else %}
+        {{ contact.next_followup.strftime('%b %d') }}
+      {% endif %}
+    {% else %}
+      <span style="color:#94a3b8">—</span>
+    {% endif %}
+  </td>
+  <td>
+    <a href="/crm/contact/{{ contact.id }}" class="btn btn-sm btn-secondary">View</a>
+  </td>
+</tr>

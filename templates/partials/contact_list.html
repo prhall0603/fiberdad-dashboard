@@ -1,0 +1,13 @@
+<tbody id="contact-list">
+  {% if contacts %}
+    {% for contact in contacts %}
+      {% include "partials/contact_row.html" %}
+    {% endfor %}
+  {% else %}
+    <tr>
+      <td colspan="5" style="text-align:center;padding:32px;color:#94a3b8;font-size:13px">
+        No contacts found{% if stage and stage != 'all' %} in this stage{% endif %}{% if q %} matching "{{ q }}"{% endif %}.
+      </td>
+    </tr>
+  {% endif %}
+</tbody>

@@ -1,0 +1,12 @@
+<div class="timeline-item" id="note-{{ note.id }}">
+  <div class="timeline-dot-col">
+    <div class="timeline-dot {% if note.body.startswith('Stage') or note.body.startswith('Marked') %}auto{% elif note.body.startswith('Contact created') %}system{% endif %}"></div>
+    <div class="timeline-line"></div>
+  </div>
+  <div style="flex:1">
+    <div class="timeline-time">{{ note.created_at.strftime('%b %d, %Y · %I:%M %p') }}</div>
+    <div class="timeline-body {% if note.body.startswith('Stage') or note.body.startswith('Marked') %}auto{% elif note.body.startswith('Contact created') %}system{% endif %}">
+      {{ note.body }}
+    </div>
+  </div>
+</div>
