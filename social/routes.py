@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Request
-from fastapi.templating import Jinja2Templates
+
+from templates_config import templates
 
 router = APIRouter(prefix="/social", tags=["social"])
-templates = Jinja2Templates(directory="templates")
 
 
 @router.get("/")
 async def social_index(request: Request):
-    return templates.TemplateResponse("social.html", {"request": request, "active": "social"})
+    return templates.TemplateResponse(request, "social.html", {"active": "social"})

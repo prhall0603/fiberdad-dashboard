@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Request
-from fastapi.templating import Jinja2Templates
+
+from templates_config import templates
 
 router = APIRouter(prefix="/content", tags=["content"])
-templates = Jinja2Templates(directory="templates")
 
 
 @router.get("/")
 async def content_index(request: Request):
-    return templates.TemplateResponse("content.html", {"request": request, "active": "content"})
+    return templates.TemplateResponse(request, "content.html", {"active": "content"})
