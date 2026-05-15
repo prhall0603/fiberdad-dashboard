@@ -1,14 +1,62 @@
 {% extends "base.html" %}
 {% block title %}CRM — Fiber Dad{% endblock %}
+
 {% block content %}
 <div class="page-header">
   <div>
     <div class="page-title">CRM</div>
-    <div class="page-subtitle">Contacts, leads, and clients</div>
+    <div class="page-subtitle">{{ counts.all }} contacts · {{ counts.all - counts.client }} leads · {{ counts.client }} clients</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <input
+      class="search-input"
+      name="q"
+      value="{{ q or '' }}"
+      placeholder="🔍 Search…"
+      hx-get="/crm/"
+      hx-target="#contact-list"
+      hx-swap="outerHTML"
+      hx-trigger="keyup changed delay:300ms"
+      hx-include="[name='stage-filter']"
+    >
+    <button
+      class="btn btn-primary"
+      hx-get="/crm/contact/new"
+      hx-target="#add-contact-panel"
+      hx-swap="innerHTML"
+    >+ Add Contact</button>
   </div>
 </div>
-<div class="stub-box">
-  <h2>CRM — Coming in Phase 2</h2>
-  <p>Lead pipeline, client history, and job tracking will be built here.</p>
+
+<input type="hidden" name="stage-filter" id="stage-filter-input" value="{{ stage or 'all' }}">
+
+<div class="pipeline-tabs">
+  {% for tab_stage, label in [('all','All'), ('new','New'), ('quoted','Quoted'), ('booked','Booked'), ('done','Done'), ('follow-up','Follow-up'), ('client','Clients')] %}
+  <a
+    class="pipeline-tab {% if (stage or 'all') == tab_stage %}active{% endif %}"
+    hx-get="/crm/?stage={{ tab_stage }}"
+    hx-target="#contact-list"
+    hx-swap="outerHTML"
+    hx-on::before-request="document.getElementById('stage-filter-input').value='{{ tab_stage }}'"
+    href="#"
+  >{{ label }} <span style="opacity:0.7">({{ counts[tab_stage] }})</span></a>
+  {% endfor %}
 </div>
+
+<div style="overflow-x:auto">
+  <table class="contact-table">
+    <thead>
+      <tr>
+        <th>Contact</th>
+        <th>Source / Interest</th>
+        <th>Stage</th>
+        <th>Follow-up</th>
+        <th></th>
+      </tr>
+    </thead>
+    {% include "partials/contact_list.html" %}
+  </table>
+</div>
+
+<div id="add-contact-panel"></div>
 {% endblock %}

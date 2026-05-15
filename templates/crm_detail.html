@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ contact.name }} — CRM — Fiber Dad{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px">
+  <a href="/crm/" style="color:#64748b;font-size:12px;text-decoration:none">← Back to CRM</a>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px">
+    <div>
+      <div class="page-title">{{ contact.name }}</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap">
+        <span class="stage-badge stage-{{ contact.stage if contact.status == 'lead' else 'client' }}">
+          {{ contact.status|title }} · {{ contact.stage|title if contact.status == 'lead' else 'Client' }}
+        </span>
+        {% if contact.source %}
+          <span style="font-size:11px;color:#64748b">Source: {{ contact.source }}</span>
+        {% endif %}
+        <span style="font-size:11px;color:#64748b">Added {{ contact.created_at.strftime('%b %d, %Y') }}</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <select
+        class="stage-select"
+        name="stage"
+        hx-patch="/crm/contact/{{ contact.id }}/stage"
+        hx-target="body"
+        hx-push-url="false"
+      >
+        <option value="">Move stage…</option>
+        <option value="new">→ New</option>
+        <option value="quoted">→ Quoted</option>
+        <option value="booked">→ Booked</option>
+        <option value="done">→ Done</option>
+        <option value="follow-up">→ Follow-up</option>
+        <option value="client">→ Mark as Client</option>
+      </select>
+      <form hx-delete="/crm/contact/{{ contact.id }}" hx-confirm="Delete {{ contact.name }}? This cannot be undone.">
+        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="detail-col">
+    <div class="info-card" id="contact-info">
+      {% include "partials/contact_info.html" %}
+    </div>
+
+    <div class="jobs-card">
+      <div class="card-title">
+        Jobs
+        <button class="btn btn-sm btn-primary"
+          hx-get="/crm/contact/{{ contact.id }}/jobs/new"
+          hx-target="#add-job-panel"
+          hx-swap="innerHTML">+ Add Job</button>
+      </div>
+      <div id="jobs-section">
+        {% if jobs %}
+          {% for job in jobs %}
+            {% include "partials/job_item.html" %}
+          {% endfor %}
+        {% else %}
+          <div style="color:#94a3b8;font-size:11px;text-align:center;padding:12px 0">No jobs yet</div>
+        {% endif %}
+      </div>
+      <div id="add-job-panel"></div>
+    </div>
+  </div>
+
+  <div class="notes-card">
+    <div class="card-title">Notes & Timeline</div>
+    <form
+      hx-post="/crm/contact/{{ contact.id }}/notes"
+      hx-target="#timeline"
+      hx-swap="afterbegin"
+      hx-on::after-request="this.reset()"
+      style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:10px;margin-bottom:14px"
+    >
+      <textarea name="body" rows="2" class="form-input" style="resize:none;margin-bottom:6px"
+        placeholder="Add a note… (call recap, quote details, what they said)"></textarea>
+      <div style="display:flex;justify-content:flex-end">
+        <button type="submit" class="btn btn-primary btn-sm">Save Note</button>
+      </div>
+    </form>
+
+    <div class="timeline" id="timeline">
+      {% for note in notes %}
+        {% include "partials/note_item.html" %}
+      {% endfor %}
+      {% if not notes %}
+        <div style="color:#94a3b8;font-size:11px;text-align:center;padding:20px">No notes yet</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
