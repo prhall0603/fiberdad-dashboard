@@ -198,13 +198,13 @@ Each existing script becomes the backend of a service module — no rewrite, jus
 
 ```
 Internet (phone / laptop / Termux)
-    → Cloudflare Tunnel → <subdomain>.thefiberdad.com  (confirm subdomain)
+    → Cloudflare Tunnel → dashboard.thefiberdad.com
     → Cloudflare Access (email pin auth — prhall0603@gmail.com)
     → Proxmox VM 192.168.53.137
         ├── uvicorn (FastAPI, port 8000)
         ├── cloudflared (tunnel daemon)
         ├── fiberdad-dashboard.service (systemd, auto-restart)
-        └── /mnt/nas-storage  (NAS must be mounted — confirm fstab entry)
+        └── /mnt/nas-storage  (NAS at 192.168.53.1 — mount setup required in Phase 1)
 ```
 
 ### Deploy Workflow (from laptop)
@@ -234,7 +234,7 @@ ssh paul@192.168.53.137
 
 | Phase | Sub-project | What gets built |
 |---|---|---|
-| 1 | **Dashboard Shell** | FastAPI app, HTMX base, sidebar, home screen, systemd + cloudflared on VM |
+| 1 | **Dashboard Shell** | FastAPI app, HTMX base, sidebar, home screen, systemd + cloudflared on VM, NAS mount setup |
 | 2 | **CRM** | Contact/Job/Note models, pipeline view, wraps lead_generator.py |
 | 3 | **Social Media** | Post/Draft models, weekly calendar, AI generate button, wraps content_generator.py |
 | 4 | **Content Studio** | Script editor, video project tracker, wraps video_editor.py |
