@@ -12,7 +12,7 @@ from crm import service
 router = APIRouter(prefix="/crm", tags=["crm"])
 
 
-@router.get("/")
+@router.get("/", response_class=HTMLResponse)
 async def crm_index(
     request: Request,
     stage: Optional[str] = None,
@@ -22,18 +22,17 @@ async def crm_index(
     contacts = service.get_contacts(session, stage=stage, q=q)
     counts = service.get_stage_counts(session)
     today = date.today()
-    return templates.TemplateResponse(
-        request,
-        "crm.html",
-        {
-            "active": "crm",
-            "contacts": contacts,
-            "counts": counts,
-            "stage": stage or "all",
-            "q": q,
-            "today": today,
-        },
-    )
+    ctx = {
+        "active": "crm",
+        "contacts": contacts,
+        "counts": counts,
+        "stage": stage or "all",
+        "q": q,
+        "today": today,
+    }
+    if request.headers.get("HX-Request"):
+        return templates.TemplateResponse(request, "partials/contact_list.html", ctx)
+    return templates.TemplateResponse(request, "crm.html", ctx)
 
 
 @router.get("/contact/new", response_class=HTMLResponse)
@@ -137,6 +136,9 @@ async def crm_update_stage(
 ):
     form = await request.form()
     stage = form.get("stage", "")
+    if not stage:
+        from fastapi.responses import Response
+        return Response(status_code=204)
     contact = service.update_stage(session, contact_id, stage)
     return templates.TemplateResponse(
         request, "partials/stage_badge.html", {"contact": contact}
@@ -168,7 +170,10 @@ async def crm_create_job(
     form = await request.form()
     svc = form.get("service", "")
     quote_str = form.get("quote_amount", "") or None
-    quote_amount = float(quote_str) if quote_str else None
+    try:
+        quote_amount = float(quote_str) if quote_str else None
+    except ValueError:
+        quote_amount = None
     scheduled_str = form.get("scheduled_date", "") or None
     scheduled_date = date.fromisoformat(scheduled_str) if scheduled_str else None
 
@@ -202,6 +207,9 @@ async def crm_add_note(
 ):
     form = await request.form()
     body = form.get("body", "").strip()
+    if not body:
+        from fastapi.responses import Response
+        return Response(status_code=204)
     note = service.create_note(session, contact_id, body)
     return templates.TemplateResponse(
         request, "partials/note_item.html", {"note": note}

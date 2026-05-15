@@ -17,7 +17,7 @@
 {% endfor %}
 <div class="info-row" style="margin-top:8px;padding-top:8px;border-top:1px solid #f1f5f9">
   <span class="info-label">Follow-up</span>
-  <form hx-patch="/crm/contact/{{ contact.id }}" hx-target="#contact-info" hx-swap="outerHTML" style="display:flex;gap:6px;align-items:center">
+  <form hx-patch="/crm/contact/{{ contact.id }}" hx-target="#contact-info" hx-swap="innerHTML" style="display:flex;gap:6px;align-items:center">
     <input type="date" name="next_followup" class="form-input" style="width:auto;padding:3px 6px;font-size:11px"
       value="{{ contact.next_followup.isoformat() if contact.next_followup else '' }}">
     <button type="submit" class="btn btn-sm btn-primary">Save</button>

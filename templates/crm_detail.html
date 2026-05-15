@@ -22,8 +22,8 @@
         class="stage-select"
         name="stage"
         hx-patch="/crm/contact/{{ contact.id }}/stage"
-        hx-target="body"
-        hx-push-url="false"
+        hx-swap="none"
+        hx-on::after-request="if(event.detail.successful && this.value) window.location.reload()"
       >
         <option value="">Move stage…</option>
         <option value="new">→ New</option>
