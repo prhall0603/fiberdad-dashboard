@@ -1,7 +1,10 @@
+import json
+
 import pytest
 from sqlmodel import Session, create_engine, SQLModel
 
 from crm.models import Contact, Job, Note
+from social.models import Post, ContentDraft
 
 
 def test_create_contact(session):
@@ -48,10 +51,6 @@ def test_create_note(session):
     session.refresh(note)
     assert note.id is not None
     assert "basement" in note.body
-
-
-import json
-from social.models import Post, ContentDraft
 
 
 def test_create_post(session):
