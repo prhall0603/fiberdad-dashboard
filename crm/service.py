@@ -46,24 +46,23 @@ def create_contact(
     source: Optional[str],
     next_followup: Optional[date],
 ) -> Contact:
+    if not name.strip():
+        raise ValueError("name is required")
     contact = Contact(
         name=name.strip(),
         phone=phone or None,
         email=email or None,
         address=address or None,
+        source=source or None,
         next_followup=next_followup,
     )
     session.add(contact)
     session.commit()
     session.refresh(contact)
-    if source:
-        contact.source = source
-        session.add(contact)
     if service_interest:
         note = Note(contact_id=contact.id, body=f"Interested in: {service_interest}")
         session.add(note)
-    session.commit()
-    session.refresh(contact)
+        session.commit()
     return contact
 
 
@@ -77,6 +76,8 @@ def update_contact(
     next_followup: Optional[date] = None,
 ) -> Contact:
     contact = session.get(Contact, contact_id)
+    if contact is None:
+        raise ValueError(f"Contact {contact_id} not found")
     if name is not None:
         contact.name = name.strip()
     if phone is not None:
@@ -95,6 +96,8 @@ def update_contact(
 
 def update_stage(session: Session, contact_id: int, stage: str) -> Contact:
     contact = session.get(Contact, contact_id)
+    if contact is None:
+        raise ValueError(f"Contact {contact_id} not found")
     if stage == "client":
         contact.status = "client"
         note_body = "Marked as client"
@@ -149,6 +152,8 @@ def create_job(
 
 def update_job_status(session: Session, job_id: int, status: str) -> Job:
     job = session.get(Job, job_id)
+    if job is None:
+        raise ValueError(f"Job {job_id} not found")
     job.status = status
     session.add(job)
     session.commit()

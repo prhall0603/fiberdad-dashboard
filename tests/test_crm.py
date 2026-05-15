@@ -96,3 +96,30 @@ def test_delete_contact(session: Session):
     contact = _contact(session)
     crm_service.delete_contact(session, contact.id)
     assert crm_service.get_contact(session, contact.id) is None
+
+
+def test_update_contact(session: Session):
+    contact = _contact(session, name="Old Name", phone="000-000-0000")
+    updated = crm_service.update_contact(session, contact.id, name="New Name", phone="865-555-9999")
+    assert updated.name == "New Name"
+    assert updated.phone == "865-555-9999"
+
+
+def test_get_stage_counts(session: Session):
+    _contact(session, name="A", stage="new")
+    _contact(session, name="B", stage="new")
+    _contact(session, name="C", stage="quoted")
+    _contact(session, name="D", status="client", stage="done")
+    counts = crm_service.get_stage_counts(session)
+    assert counts["all"] == 4
+    assert counts["new"] == 2
+    assert counts["quoted"] == 1
+    assert counts["client"] == 1
+    assert counts["done"] == 0  # client contacts don't count in stage buckets
+
+
+def test_create_contact_empty_name_raises(session: Session):
+    with pytest.raises(ValueError, match="name is required"):
+        crm_service.create_contact(session, name="   ", phone=None, email=None,
+                                   address=None, service_interest=None, source=None,
+                                   next_followup=None)
