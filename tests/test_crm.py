@@ -1,7 +1,11 @@
 import pytest
 from datetime import date
-from sqlmodel import Session
+from fastapi.testclient import TestClient
+from sqlalchemy.pool import StaticPool
+from sqlmodel import Session, SQLModel, create_engine
 
+from main import app
+from database import get_session
 from crm.models import Contact, Job, Note
 from crm import service as crm_service
 
@@ -123,3 +127,57 @@ def test_create_contact_empty_name_raises(session: Session):
         crm_service.create_contact(session, name="   ", phone=None, email=None,
                                    address=None, service_interest=None, source=None,
                                    next_followup=None)
+
+
+# ── route tests ───────────────────────────────────────────────────────────────
+
+@pytest.fixture(name="client")
+def client_fixture():
+    engine = create_engine(
+        "sqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(engine)
+
+    def override():
+        with Session(engine) as session:
+            yield session
+
+    app.dependency_overrides[get_session] = override
+    with TestClient(app) as client:
+        yield client
+    app.dependency_overrides.clear()
+
+
+def test_crm_list_returns_200(client):
+    response = client.get("/crm/")
+    assert response.status_code == 200
+    assert "CRM" in response.text
+
+
+def test_create_contact_via_post(client):
+    response = client.post("/crm/contacts", data={
+        "name": "Jane Doe",
+        "phone": "865-555-9999",
+        "source": "TikTok",
+    })
+    assert response.status_code == 200
+    assert "Jane Doe" in response.text
+
+
+def test_crm_filter_returns_partial(client):
+    client.post("/crm/contacts", data={"name": "Lead One"})
+    response = client.get("/crm/?stage=new", headers={"HX-Request": "true"})
+    assert response.status_code == 200
+    assert "Lead One" in response.text
+    # partial response should contain tbody, not the full page chrome
+    assert "pipeline-tabs" not in response.text
+
+
+def test_contact_detail_returns_200(client):
+    client.post("/crm/contacts", data={"name": "Detail Test", "phone": "865-000-1111"})
+    # get the created contact id (it's the first one)
+    response = client.get("/crm/contact/1")
+    assert response.status_code == 200
+    assert "Detail Test" in response.text
