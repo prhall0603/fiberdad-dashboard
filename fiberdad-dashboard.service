@@ -1,0 +1,15 @@
+[Unit]
+Description=The Fiber Dad Dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=paul
+WorkingDirectory=/home/paul/fiberdad-dashboard
+EnvironmentFile=/home/paul/fiberdad-dashboard/.env
+ExecStart=/home/paul/fiberdad-dashboard/venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
