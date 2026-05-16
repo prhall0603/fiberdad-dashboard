@@ -1,0 +1,100 @@
+<div class="project-detail">
+
+  <!-- Header -->
+  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div>
+      <div style="font-weight:700;color:#0f172a;font-size:14px">{{ project.title }}</div>
+      <div style="color:#64748b;font-size:10px;margin-top:3px">
+        📁 {{ project.nas_path }}
+        {% if project.duration_secs %}
+          · {{ '%d:%02d' | format(project.duration_secs // 60, project.duration_secs % 60) }}
+        {% endif %}
+      </div>
+    </div>
+    <span class="stage-badge status-{{ project.status }}">{{ project.status | title }}</span>
+  </div>
+
+  <!-- Transcript card -->
+  <div class="composer-card" id="transcript-card-{{ project.id }}">
+    {% if project.transcript %}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-weight:600;color:#0f172a;font-size:11px">Whisper Transcript</div>
+        <span style="color:#10b981;font-size:10px;font-weight:600">✓ Transcribed</span>
+      </div>
+      <div class="transcript-box">{{ project.transcript }}</div>
+    {% else %}
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:600;color:#0f172a;font-size:11px">Whisper Transcript</div>
+          <div style="color:#94a3b8;font-size:10px;margin-top:3px">Run Whisper to auto-transcribe this video</div>
+        </div>
+        <button
+          class="btn btn-primary btn-sm"
+          hx-post="/content/project/{{ project.id }}/transcribe"
+          hx-target="#transcript-card-{{ project.id }}"
+          hx-swap="innerHTML"
+          hx-indicator="#transcribe-spinner-{{ project.id }}"
+        >
+          <span id="transcribe-spinner-{{ project.id }}" class="htmx-indicator spinner"></span>
+          Transcribe
+        </button>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Caption card -->
+  <div class="composer-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-weight:600;color:#0f172a;font-size:11px">Caption</div>
+      <button
+        class="btn btn-sm"
+        style="background:#8b5cf6;color:#fff;border:none"
+        hx-post="/content/project/{{ project.id }}/generate"
+        hx-target="#caption-textarea-{{ project.id }}"
+        hx-swap="outerHTML"
+        {% if not project.transcript %}disabled title="Transcribe first"{% endif %}
+      >✨ Generate with Claude</button>
+    </div>
+    <textarea
+      id="caption-textarea-{{ project.id }}"
+      class="composer-textarea"
+      style="min-height:90px"
+      hx-patch="/content/project/{{ project.id }}/caption"
+      hx-trigger="blur"
+      hx-target="#caption-textarea-{{ project.id }}"
+      hx-swap="outerHTML"
+      name="caption"
+    >{{ project.caption or '' }}</textarea>
+  </div>
+
+  <!-- Actions -->
+  <div class="content-actions">
+    <form hx-post="/content/project/{{ project.id }}/push-to-schedule"
+          style="display:flex;align-items:center;gap:8px;flex:1">
+      {% for platform, label in [('facebook','FB'), ('youtube','YT'), ('linkedin','LI')] %}
+        {% set connected = tokens is defined and tokens.get(platform) is not none %}
+        <label style="display:flex;align-items:center;gap:3px;font-size:10px;cursor:{% if connected %}pointer{% else %}not-allowed{% endif %};opacity:{% if connected %}1{% else %}0.5{% endif %}">
+          <input type="checkbox" name="platforms" value="{{ platform }}"
+            {% if connected %}checked{% else %}disabled{% endif %}>
+          {{ label }}
+        </label>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-sm"
+        style="background:#10b981;white-space:nowrap"
+        {% if not project.caption %}disabled{% endif %}>
+        📅 Push to Schedule
+      </button>
+    </form>
+    <form hx-post="/content/project/{{ project.id }}/run-editor"
+          hx-target="#editor-status-{{ project.id }}" hx-swap="innerHTML">
+      <button type="submit" class="btn btn-secondary btn-sm">🎬 Run Editor</button>
+    </form>
+    <form hx-delete="/content/project/{{ project.id }}"
+          hx-target="#project-card-{{ project.id }}" hx-swap="outerHTML"
+          hx-confirm="Delete this project?">
+      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+    </form>
+  </div>
+  <div id="editor-status-{{ project.id }}"></div>
+
+</div>

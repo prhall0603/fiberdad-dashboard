@@ -1,0 +1,35 @@
+<div class="nas-browser" id="content-nas-browser" style="margin-bottom:12px">
+  <div style="font-weight:600;font-size:11px;color:#1e293b;margin-bottom:8px">
+    📁 {{ path }}
+    <button onclick="document.getElementById('new-project-panel').innerHTML=''"
+      style="float:right;background:none;border:none;color:#94a3b8;cursor:pointer">✕</button>
+  </div>
+  {% if parent_path %}
+    <div class="nas-file dir"
+      hx-get="/content/browse-nas?path={{ parent_path }}"
+      hx-target="#content-nas-browser"
+      hx-swap="outerHTML">⬆ ..</div>
+  {% endif %}
+  {% for item in items %}
+    {% if item.is_dir %}
+      <div class="nas-file dir"
+        hx-get="/content/browse-nas?path={{ item.path }}"
+        hx-target="#content-nas-browser"
+        hx-swap="outerHTML">📁 {{ item.name }}</div>
+    {% else %}
+      <form hx-post="/content/projects"
+            hx-target="#project-list"
+            hx-swap="outerHTML"
+            hx-on::after-request="document.getElementById('new-project-panel').innerHTML=''">
+        <input type="hidden" name="nas_path" value="{{ item.path }}">
+        <button type="submit" class="nas-file video" style="width:100%;text-align:left;background:none;border:none;cursor:pointer">
+          🎬 {{ item.name }}
+          <span style="color:#94a3b8;font-size:9px">({{ item.size_mb }}MB)</span>
+        </button>
+      </form>
+    {% endif %}
+  {% endfor %}
+  {% if not items %}
+    <div style="color:#94a3b8;font-size:10px;text-align:center;padding:12px">No video files found</div>
+  {% endif %}
+</div>

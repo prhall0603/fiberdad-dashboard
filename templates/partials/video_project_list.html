@@ -1,0 +1,11 @@
+<div id="project-list">
+  {% if projects %}
+    {% for project in projects %}
+      {% include "partials/video_project_item.html" %}
+    {% endfor %}
+  {% else %}
+    <div style="color:#94a3b8;font-size:11px;text-align:center;padding:20px">
+      No projects yet.<br>Click + New to add a video.
+    </div>
+  {% endif %}
+</div>
