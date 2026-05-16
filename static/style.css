@@ -498,6 +498,132 @@ body {
 .status-text { font-size: 11px; color: #64748b; font-weight: 600; }
 .status-text.connected { color: #10b981; }
 
+/* ── Social composer layout ── */
+.composer-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.composer-panel, .history-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.composer-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.composer-textarea {
+  width: 100%;
+  border: none;
+  font-size: 12px;
+  resize: none;
+  color: #374151;
+  outline: none;
+  min-height: 100px;
+  font-family: inherit;
+  line-height: 1.6;
+}
+
+.platform-checkbox-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.platform-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 5px;
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  transition: opacity 0.1s;
+}
+
+.platform-checkbox.facebook { border-color: #1877f2; background: #eff6ff; color: #1d4ed8; }
+.platform-checkbox.youtube  { border-color: #ff0000; background: #fff5f5; color: #dc2626; }
+.platform-checkbox.linkedin { border-color: #0a66c2; background: #eff6ff; color: #1e40af; }
+.platform-checkbox.disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── Post history cards ── */
+.post-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.post-card-title {
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.post-card-meta {
+  font-size: 10px;
+  color: #64748b;
+  margin-top: 5px;
+}
+
+/* ── Publish result ── */
+.publish-result {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 11px;
+}
+
+.publish-result.has-errors {
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+
+.publish-result-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  color: #374151;
+}
+
+/* ── NAS browser ── */
+.nas-browser {
+  background: #fff;
+  border: 1px solid #3b82f6;
+  border-left: 3px solid #3b82f6;
+  border-radius: 6px;
+  padding: 12px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.nas-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  color: #374151;
+}
+
+.nas-file:hover { background: #f1f5f9; }
+.nas-file.dir   { color: #3b82f6; font-weight: 500; }
+.nas-file.video { color: #7c3aed; }
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .sidebar { width: 56px; }
