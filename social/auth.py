@@ -179,7 +179,9 @@ async def callback_youtube(
         return RedirectResponse("/settings/connections?error=youtube_csrf")
 
     flow = _youtube_flow()
-    flow.fetch_token(authorization_response=str(request.url))
+    # Cloudflare Tunnel forwards as http internally — force https for OAuth
+    auth_response = str(request.url).replace("http://", "https://", 1)
+    flow.fetch_token(authorization_response=auth_response)
     creds = flow.credentials
 
     from googleapiclient.discovery import build
