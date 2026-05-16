@@ -36,3 +36,13 @@ class PlatformToken(SQLModel, table=True):
     page_name: Optional[str] = None      # Display name shown in settings UI
     scope: Optional[str] = None          # Granted permission scopes
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PostResult(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    post_id: int = Field(foreign_key="post.id")
+    platform: str                          # "facebook", "youtube", "linkedin"
+    status: str = "pending"               # "pending", "published", "failed"
+    platform_post_id: Optional[str] = None # ID from platform
+    error_message: Optional[str] = None
+    published_at: Optional[datetime] = None
