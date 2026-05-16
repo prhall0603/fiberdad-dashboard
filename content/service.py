@@ -77,7 +77,8 @@ def transcribe(session: Session, project_id: int) -> VideoProject:
     model = whisper.load_model("base")
     result = model.transcribe(project.nas_path)
     project.transcript = result["text"].strip()
-    project.status = "transcribed"
+    if project.status == "raw":
+        project.status = "transcribed"
     session.add(project)
     session.commit()
     session.refresh(project)
@@ -113,7 +114,8 @@ def generate_caption(session: Session, project_id: int) -> VideoProject:
         }]
     )
     project.caption = msg.content[0].text.strip()
-    project.status = "captioned"
+    if project.status != "published":
+        project.status = "captioned"
     session.add(project)
     session.commit()
     session.refresh(project)
