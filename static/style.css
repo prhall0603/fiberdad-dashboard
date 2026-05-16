@@ -624,6 +624,83 @@ body {
 .nas-file.dir   { color: #3b82f6; font-weight: 500; }
 .nas-file.video { color: #7c3aed; }
 
+/* ── Content Studio ── */
+.content-layout {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.project-list-panel { display: flex; flex-direction: column; gap: 8px; }
+
+.project-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-left-color 0.1s;
+}
+
+.project-card:hover    { border-left-color: #94a3b8; }
+.project-card.active   { border-left-color: #3b82f6; background: #f8fafc; }
+
+.project-card-title {
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 12px;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-card-meta { font-size: 10px; color: #94a3b8; margin-top: 4px; }
+
+/* ── Project status badges ── */
+.status-raw         { background: #fef3c7; color: #92400e; }
+.status-transcribed { background: #dbeafe; color: #1e40af; }
+.status-captioned   { background: #d1fae5; color: #065f46; }
+.status-published   { background: #f0fdf4; color: #166534; border: 1px solid #86efac; }
+
+/* ── Project detail panel ── */
+.project-detail { display: flex; flex-direction: column; gap: 12px; }
+
+.transcript-box {
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 5px;
+  padding: 10px;
+  font-size: 11px;
+  color: #475569;
+  line-height: 1.6;
+  max-height: 120px;
+  overflow-y: auto;
+  font-family: inherit;
+}
+
+.content-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #e2e8f0;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .sidebar { width: 56px; }
