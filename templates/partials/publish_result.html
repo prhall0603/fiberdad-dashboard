@@ -1,0 +1,16 @@
+<div class="publish-result {% if has_errors %}has-errors{% endif %}" id="publish-result">
+  <div style="font-weight:600;margin-bottom:6px;font-size:12px">
+    {% if has_errors %}⚠️ Published with errors{% else %}✅ Published successfully{% endif %}
+  </div>
+  {% for platform, result in results.items() %}
+    <div class="publish-result-row">
+      {% if result.status == 'published' or result.status == 'scheduled' %}
+        <span style="color:#10b981">✅</span>
+        <span>{{ platform|title }} — {{ result.status }}</span>
+      {% else %}
+        <span style="color:#ef4444">❌</span>
+        <span>{{ platform|title }} — {{ result.error }}</span>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

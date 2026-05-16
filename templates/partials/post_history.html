@@ -1,0 +1,9 @@
+<div id="post-history">
+  {% if posts %}
+    {% for post in posts %}
+      {% include "partials/post_item.html" %}
+    {% endfor %}
+  {% else %}
+    <div style="color:#94a3b8;font-size:11px;text-align:center;padding:24px">No posts yet</div>
+  {% endif %}
+</div>

@@ -1,0 +1,31 @@
+<div class="post-card" id="post-{{ post.id }}">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+    <div class="post-card-title">{{ post.title }}</div>
+    {% if post.status == 'posted' %}
+      <span class="stage-badge stage-client">Posted</span>
+    {% elif post.status == 'scheduled' %}
+      <span class="stage-badge stage-quoted">Scheduled</span>
+    {% elif post.status == 'failed' %}
+      <span class="stage-badge stage-follow-up">Failed</span>
+    {% elif post.status == 'publishing' %}
+      <span class="stage-badge stage-booked">Publishing…</span>
+    {% else %}
+      <span class="stage-badge stage-new">Draft</span>
+    {% endif %}
+  </div>
+  <div class="platform-checkbox-row" style="margin-bottom:6px">
+    {% for platform in post.platforms | from_json %}
+      <span style="background:#f1f5f9;color:#475569;padding:1px 7px;border-radius:8px;font-size:9px;font-weight:600">{{ platform }}</span>
+    {% endfor %}
+  </div>
+  <div class="post-card-meta">
+    {{ post.created_at.strftime('%b %d · %I:%M %p') }}
+    {% if post.media_path %}· 🎬 video{% endif %}
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-top:8px">
+    <form hx-delete="/social/post/{{ post.id }}" hx-target="#post-{{ post.id }}" hx-swap="outerHTML"
+          hx-confirm="Delete this post?">
+      <button type="submit" class="btn btn-sm" style="color:#94a3b8;background:none;border:none">✕</button>
+    </form>
+  </div>
+</div>

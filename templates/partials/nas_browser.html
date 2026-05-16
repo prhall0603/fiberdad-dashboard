@@ -1,0 +1,32 @@
+<div class="nas-browser" id="nas-browser">
+  <div style="font-weight:600;font-size:11px;color:#1e293b;margin-bottom:8px">
+    📁 {{ path }}
+    <button onclick="document.getElementById('nas-browser').remove()" style="float:right;background:none;border:none;color:#94a3b8;cursor:pointer">✕</button>
+  </div>
+  {% if parent_path %}
+    <div class="nas-file dir"
+      hx-get="/social/browse-nas?path={{ parent_path }}"
+      hx-target="#nas-browser"
+      hx-swap="outerHTML">
+      ⬆ ..
+    </div>
+  {% endif %}
+  {% for item in items %}
+    {% if item.is_dir %}
+      <div class="nas-file dir"
+        hx-get="/social/browse-nas?path={{ item.path }}"
+        hx-target="#nas-browser"
+        hx-swap="outerHTML">
+        📁 {{ item.name }}
+      </div>
+    {% else %}
+      <div class="nas-file video"
+        onclick="document.getElementById('media-path-input').value='{{ item.path }}'; document.getElementById('media-path-display').textContent='{{ item.path }}'; document.getElementById('nas-browser').remove()">
+        🎬 {{ item.name }} <span style="color:#94a3b8;font-size:9px">({{ item.size_mb }}MB)</span>
+      </div>
+    {% endif %}
+  {% endfor %}
+  {% if not items %}
+    <div style="color:#94a3b8;font-size:10px;text-align:center;padding:12px">No video files found</div>
+  {% endif %}
+</div>
