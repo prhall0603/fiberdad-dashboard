@@ -1,14 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Content — Fiber Dad{% endblock %}
+{% block title %}Content Studio — Fiber Dad{% endblock %}
+
 {% block content %}
 <div class="page-header">
   <div>
     <div class="page-title">Content Studio</div>
-    <div class="page-subtitle">Scripts, drafts, and video projects</div>
+    <div class="page-subtitle">Transcribe footage, generate captions, push to schedule</div>
   </div>
+  <button
+    class="btn btn-primary"
+    hx-get="/content/browse-nas"
+    hx-target="#new-project-panel"
+    hx-swap="innerHTML"
+  >+ New Project</button>
 </div>
-<div class="stub-box">
-  <h2>Content Studio — Coming in Phase 4</h2>
-  <p>Script editor, video project tracker, and AI generation will be built here.</p>
+
+<!-- New project NAS browser panel -->
+<div id="new-project-panel" style="margin-bottom:12px"></div>
+
+<div class="content-layout">
+
+  <!-- Left: project list -->
+  <div class="project-list-panel">
+    {% include "partials/video_project_list.html" %}
+  </div>
+
+  <!-- Right: project detail -->
+  <div id="project-detail-panel">
+    <div style="color:#94a3b8;font-size:12px;text-align:center;padding:48px">
+      Select a project from the list, or click + New Project to add footage from the NAS.
+    </div>
+  </div>
+
 </div>
 {% endblock %}
