@@ -1,14 +1,114 @@
 {% extends "base.html" %}
 {% block title %}Schedule — Fiber Dad{% endblock %}
+
 {% block content %}
 <div class="page-header">
   <div>
     <div class="page-title">Content Schedule</div>
-    <div class="page-subtitle">Plan and queue social media posts</div>
+    <div class="page-subtitle">Compose and publish to connected platforms</div>
   </div>
+  <a href="/settings/connections" class="btn btn-secondary btn-sm">⚙️ Manage Connections</a>
 </div>
-<div class="stub-box">
-  <h2>Social Schedule — Coming in Phase 3</h2>
-  <p>Weekly calendar, AI post generation, and platform queuing will be built here.</p>
+
+<div class="composer-layout">
+
+  <!-- Left: Composer -->
+  <div class="composer-panel">
+
+    <!-- Caption -->
+    <div class="composer-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-weight:600;color:#0f172a;font-size:12px">Caption</div>
+        <button
+          class="btn btn-sm"
+          style="background:#8b5cf6;color:#fff;border:none"
+          hx-post="/social/generate"
+          hx-target="#caption-area"
+          hx-swap="innerHTML"
+          hx-include="[name='topic']"
+        >✨ Generate with Claude</button>
+      </div>
+      <input class="form-input" name="topic" id="topic-input" placeholder="Topic (e.g. WiFi dead zones, mesh setup)…" style="margin-bottom:8px">
+      <div id="caption-area">
+        <textarea class="composer-textarea" name="body" id="caption-textarea"
+          placeholder="Write your caption here, or use Generate with Claude above…"></textarea>
+      </div>
+    </div>
+
+    <!-- Platform selector -->
+    <div class="composer-card">
+      <div style="font-weight:600;color:#0f172a;font-size:12px;margin-bottom:10px">Post to</div>
+      <div class="platform-checkbox-row">
+        {% for platform, label in [('facebook','Facebook'), ('youtube','YouTube'), ('linkedin','LinkedIn')] %}
+          {% set connected = tokens[platform] is not none %}
+          <label class="platform-checkbox {{ platform }} {% if not connected %}disabled{% endif %}">
+            <input type="checkbox" name="platforms" value="{{ platform }}"
+              {% if connected %}checked{% else %}disabled{% endif %}>
+            {{ label }}
+            {% if not connected %}<span style="font-size:9px;font-weight:400">(not connected)</span>{% endif %}
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Media attach -->
+    <div class="composer-card">
+      <div style="font-weight:600;color:#0f172a;font-size:12px;margin-bottom:8px">Video / Image</div>
+      <input type="hidden" name="media_path" id="media-path-input" value="">
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="flex:1;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:5px;padding:8px;font-size:11px;color:#64748b">
+          <span id="media-path-display">No file selected</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm"
+          hx-get="/social/browse-nas"
+          hx-target="#nas-panel"
+          hx-swap="innerHTML">Browse NAS</button>
+      </div>
+      <div id="nas-panel" style="margin-top:8px"></div>
+    </div>
+
+    <!-- Timing -->
+    <div class="composer-card">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+          <input type="radio" name="timing" value="now" checked style="accent-color:#3b82f6"> Post now
+        </label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer">
+          <input type="radio" name="timing" value="schedule" style="accent-color:#3b82f6"> Schedule for
+        </label>
+        <input type="datetime-local" name="scheduled_at" class="form-input" style="width:auto;padding:4px 8px;font-size:11px">
+      </div>
+    </div>
+
+    <!-- Publish result area -->
+    <div id="publish-result-panel"></div>
+
+    <!-- Action buttons -->
+    <div style="display:flex;gap:8px">
+      <button
+        class="btn btn-primary"
+        style="flex:1;background:#10b981;font-size:13px;font-weight:600"
+        hx-post="/social/publish"
+        hx-target="#publish-result-panel"
+        hx-swap="innerHTML"
+        hx-include="#caption-textarea,#media-path-input,#topic-input,[name='platforms'],[name='timing'],[name='scheduled_at']"
+      >🚀 Publish</button>
+      <button
+        class="btn btn-secondary"
+        hx-post="/social/save-draft"
+        hx-target="#post-history"
+        hx-swap="outerHTML"
+        hx-include="#caption-textarea,#media-path-input,#topic-input,[name='platforms'],[name='scheduled_at']"
+      >Save Draft</button>
+    </div>
+
+  </div>
+
+  <!-- Right: History -->
+  <div class="history-panel">
+    <div style="font-weight:600;color:#374151;font-size:12px">Recent Posts</div>
+    {% include "partials/post_history.html" %}
+  </div>
+
 </div>
 {% endblock %}
