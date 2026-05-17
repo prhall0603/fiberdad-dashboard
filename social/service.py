@@ -86,7 +86,7 @@ def delete_token(session: Session, platform: str) -> None:
 def get_all_tokens(session: Session) -> dict[str, Optional[PlatformToken]]:
     rows = session.exec(select(PlatformToken)).all()
     result: dict[str, Optional[PlatformToken]] = {
-        "facebook": None, "youtube": None, "linkedin": None
+        "facebook": None, "youtube": None, "linkedin": None, "google_calendar": None,
     }
     for row in rows:
         result[row.platform] = row

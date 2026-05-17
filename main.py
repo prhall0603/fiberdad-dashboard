@@ -19,6 +19,7 @@ from crm.routes import router as crm_router
 from social.routes import router as social_router
 from content.routes import router as content_router
 from social.auth import router as auth_router
+from week_calendar.routes import router as calendar_router
 from social import service as social_service
 from templates_config import templates
 
@@ -35,6 +36,7 @@ app.include_router(crm_router)
 app.include_router(social_router)
 app.include_router(content_router)
 app.include_router(auth_router)
+app.include_router(calendar_router)
 
 
 @app.get("/", response_class=HTMLResponse)

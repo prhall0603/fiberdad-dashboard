@@ -29,6 +29,7 @@ YOUTUBE_SCOPES = [
     "https://www.googleapis.com/auth/youtube.readonly",
 ]
 LINKEDIN_SCOPES = "w_member_social,r_liteprofile"
+GCAL_SCOPES = ["https://www.googleapis.com/auth/calendar.readonly"]
 
 
 # ── Facebook ──────────────────────────────────────────────────────────────────
@@ -274,11 +275,85 @@ async def callback_linkedin(
     return RedirectResponse("/settings/connections")
 
 
+# ── Google Calendar ───────────────────────────────────────────────────────────
+
+def _gcal_flow() -> Flow:
+    client_config = {
+        "web": {
+            "client_id": settings.google_client_id,
+            "client_secret": settings.google_client_secret,
+            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+            "token_uri": "https://oauth2.googleapis.com/token",
+            "redirect_uris": [f"{settings.base_url}/auth/callback/google_calendar"],
+        }
+    }
+    return Flow.from_client_config(
+        client_config,
+        scopes=GCAL_SCOPES,
+        redirect_uri=f"{settings.base_url}/auth/callback/google_calendar",
+    )
+
+
+@router.get("/connect/google_calendar")
+async def connect_google_calendar():
+    if not settings.google_client_id:
+        return RedirectResponse("/settings/connections?error=gcal_not_configured")
+    state = secrets.token_urlsafe(32)
+    _pending_states["google_calendar"] = state
+    flow = _gcal_flow()
+    auth_url, _ = flow.authorization_url(
+        access_type="offline",
+        include_granted_scopes="true",
+        state=state,
+        prompt="consent",
+    )
+    return RedirectResponse(auth_url)
+
+
+@router.get("/callback/google_calendar")
+async def callback_google_calendar(
+    request: Request,
+    session: Session = Depends(get_session),
+):
+    state = request.query_params.get("state")
+    error = request.query_params.get("error")
+
+    if error:
+        return RedirectResponse("/settings/connections?error=gcal_denied")
+    if state != _pending_states.pop("google_calendar", None):
+        return RedirectResponse("/settings/connections?error=gcal_csrf")
+
+    flow = _gcal_flow()
+    auth_response = str(request.url).replace("http://", "https://", 1)
+    flow.fetch_token(authorization_response=auth_response)
+    creds = flow.credentials
+
+    try:
+        from googleapiclient.discovery import build as gbuild
+        user_info_service = gbuild("oauth2", "v2", credentials=creds)
+        userinfo = user_info_service.userinfo().get().execute()
+        email = userinfo.get("email", "Google Calendar")
+    except Exception:
+        email = "Google Calendar"
+
+    social_service.save_token(
+        session,
+        platform="google_calendar",
+        access_token=social_service.encrypt(creds.token),
+        refresh_token=social_service.encrypt(creds.refresh_token) if creds.refresh_token else None,
+        expires_at=creds.expiry,
+        page_id=email,
+        page_name=email,
+        scope=" ".join(GCAL_SCOPES),
+    )
+    return RedirectResponse("/settings/connections")
+
+
 # ── Disconnect ────────────────────────────────────────────────────────────────
 
 @router.post("/disconnect/{platform}")
 async def disconnect(platform: str, session: Session = Depends(get_session)):
-    if platform not in ("facebook", "youtube", "linkedin"):
+    if platform not in ("facebook", "youtube", "linkedin", "google_calendar"):
         return RedirectResponse("/settings/connections", status_code=303)
     social_service.delete_token(session, platform)
     return RedirectResponse("/settings/connections", status_code=303)

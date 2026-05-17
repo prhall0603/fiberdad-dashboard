@@ -36,6 +36,16 @@
   </div>
 </div>
 
+<!-- Calendar week strip (loads async) -->
+<div id="week-strip-container"
+     hx-get="/calendar/week"
+     hx-trigger="load"
+     hx-swap="innerHTML">
+  <div class="week-strip-panel" style="color:#94a3b8;font-size:11px;text-align:center;padding:20px">
+    Loading calendar…
+  </div>
+</div>
+
 <div class="bottom-grid">
   <div class="panel">
     <div class="panel-title">Posts going out today</div>

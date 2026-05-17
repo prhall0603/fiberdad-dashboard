@@ -701,6 +701,107 @@ body {
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* ── Calendar week strip ── */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.week-day {
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 6px;
+  padding: 6px 4px;
+  min-height: 70px;
+}
+
+.week-day.today {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.week-day-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 2px;
+}
+
+.week-day.today .week-day-label { color: #3b82f6; }
+
+.week-day-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+  margin-bottom: 5px;
+}
+
+.week-day.today .week-day-num { color: #3b82f6; }
+
+.cal-pill {
+  display: block;
+  font-size: 9px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cal-pill.post     { background: #ede9fe; color: #6d28d9; }
+.cal-pill.followup { background: #fee2e2; color: #991b1b; }
+.cal-pill.job      { background: #d1fae5; color: #065f46; }
+.cal-pill.gcal     { background: #dbeafe; color: #1e40af; }
+
+.cal-pill:hover { opacity: 0.8; }
+
+.cal-pill-more {
+  font-size: 9px;
+  color: #94a3b8;
+  text-align: center;
+  margin-top: 2px;
+}
+
+.week-strip-panel {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 16px;
+}
+
+.week-strip-title {
+  font-weight: 600;
+  color: #0f172a;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.week-strip-legend {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 10px;
+  color: #64748b;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 3px;
+  vertical-align: middle;
+}
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .sidebar { width: 56px; }

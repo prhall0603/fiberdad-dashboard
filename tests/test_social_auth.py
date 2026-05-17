@@ -81,5 +81,5 @@ def test_encrypt_decrypt_roundtrip():
 def test_get_all_tokens_returns_all_platforms(session: Session):
     from social import service as svc
     tokens = svc.get_all_tokens(session)
-    assert set(tokens.keys()) == {"facebook", "youtube", "linkedin"}
+    assert set(tokens.keys()) == {"facebook", "youtube", "linkedin", "google_calendar"}
     assert all(v is None for v in tokens.values())

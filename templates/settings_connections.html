@@ -106,6 +106,35 @@
   </div>
 </div>
 
+<!-- Google Calendar -->
+<div class="platform-card {% if tokens.google_calendar %}connected{% endif %}">
+  <div class="platform-logo" style="background:#4285f4;font-size:13px">📅</div>
+  <div class="platform-info">
+    <div class="platform-name">Google Calendar</div>
+    <div class="platform-status">
+      <div class="status-dot {% if tokens.google_calendar %}connected{% endif %}"></div>
+      <span class="status-text {% if tokens.google_calendar %}connected{% endif %}">
+        {% if tokens.google_calendar %}Connected · {{ tokens.google_calendar.page_name }}{% else %}Not connected{% endif %}
+      </span>
+    </div>
+    {% if tokens.google_calendar %}
+      <div class="platform-meta">Read-only · Shows events in dashboard week strip</div>
+    {% else %}
+      <div class="platform-meta">Connect to show Google Calendar events in the dashboard</div>
+    {% endif %}
+  </div>
+  <div style="display:flex;gap:8px">
+    {% if tokens.google_calendar %}
+      <form hx-post="/auth/disconnect/google_calendar" hx-target="body" hx-push-url="true"
+            hx-confirm="Disconnect Google Calendar?">
+        <button type="submit" class="btn btn-sm btn-danger">Disconnect</button>
+      </form>
+    {% else %}
+      <a href="/auth/connect/google_calendar" class="btn btn-primary btn-sm">Connect →</a>
+    {% endif %}
+  </div>
+</div>
+
 <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:12px;font-size:11px;color:#166534;margin-top:4px">
   <strong>How it works:</strong> Clicking "Connect →" takes you to the platform's login page. After you approve, you're redirected back here and the token is saved encrypted in the database. Facebook tokens expire every 60 days — click "Refresh Token" before they expire.
 </div>

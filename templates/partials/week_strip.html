@@ -1,0 +1,27 @@
+<div class="week-strip-panel">
+  <div class="week-strip-title">This Week</div>
+  <div class="week-strip">
+    {% for day in dates %}
+      {% set day_str = day.isoformat() %}
+      {% set day_events = events[day_str] %}
+      <div class="week-day {% if day == today %}today{% endif %}">
+        <div class="week-day-label">{{ day.strftime('%a') }}</div>
+        <div class="week-day-num">{{ day.day }}</div>
+        {% for event in day_events[:3] %}
+          <a href="{{ event.url }}" class="cal-pill {{ event.type }}" title="{{ event.label }}">
+            {{ event.label[:14] }}{% if event.label | length > 14 %}…{% endif %}
+          </a>
+        {% endfor %}
+        {% if day_events | length > 3 %}
+          <div class="cal-pill-more">+{{ day_events | length - 3 }} more</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="week-strip-legend">
+    <span><span class="legend-dot" style="background:#8b5cf6"></span>Post</span>
+    <span><span class="legend-dot" style="background:#ef4444"></span>Follow-up</span>
+    <span><span class="legend-dot" style="background:#10b981"></span>Job</span>
+    <span><span class="legend-dot" style="background:#3b82f6"></span>Google Cal</span>
+  </div>
+</div>
