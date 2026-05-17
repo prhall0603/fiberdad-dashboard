@@ -7,9 +7,9 @@ from crm.models import Contact, Job
 from social.models import Post
 
 
-def _week_dates() -> list[date]:
+def _week_dates(offset: int = 0) -> list[date]:
     today = date.today()
-    monday = today - timedelta(days=today.weekday())
+    monday = today - timedelta(days=today.weekday()) + timedelta(weeks=offset)
     return [monday + timedelta(days=i) for i in range(7)]
 
 
@@ -17,8 +17,9 @@ def get_week_data(
     session: Session,
     google_token: Optional[str] = None,
     google_refresh: Optional[str] = None,
+    week_offset: int = 0,
 ) -> dict:
-    dates = _week_dates()
+    dates = _week_dates(week_offset)
     monday = dates[0]
     sunday = dates[-1]
     events: dict[str, list[dict]] = {d.isoformat(): [] for d in dates}

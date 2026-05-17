@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Calendar — Fiber Dad{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">
+      {% if dates[0].month == dates[6].month %}
+        {{ dates[0].strftime('%B %Y') }}
+      {% else %}
+        {{ dates[0].strftime('%b') }} – {{ dates[6].strftime('%b %Y') }}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="gcal-container">
+
+  <!-- Navigation bar -->
+  <div class="gcal-nav">
+    <a href="/calendar/?offset={{ offset - 1 }}" class="gcal-nav-btn" title="Previous week">&#8249;</a>
+    <a href="/calendar/?offset={{ offset + 1 }}" class="gcal-nav-btn" title="Next week">&#8250;</a>
+    {% if offset != 0 %}
+      <a href="/calendar/" class="gcal-today-btn">Today</a>
+    {% endif %}
+    <span class="gcal-range">
+      {{ dates[0].strftime('%b %-d') }} – {{ dates[6].strftime('%-d, %Y') }}
+    </span>
+    <div class="gcal-legend">
+      <span><span class="legend-dot" style="background:#7c3aed"></span>Post</span>
+      <span><span class="legend-dot" style="background:#ea4335"></span>Follow-up</span>
+      <span><span class="legend-dot" style="background:#34a853"></span>Job</span>
+      <span><span class="legend-dot" style="background:#4285f4"></span>Google Cal</span>
+    </div>
+  </div>
+
+  <!-- Week grid -->
+  <div class="gcal-week">
+    {% for day in dates %}
+      {% set day_str = day.isoformat() %}
+      {% set day_events = events[day_str] %}
+      <div class="gcal-day-col {% if day == today %}gcal-today-col{% endif %}">
+        <div class="gcal-day-header">
+          <div class="gcal-day-name">{{ day.strftime('%a').upper() }}</div>
+          <div class="gcal-day-num-wrap {% if day == today %}gcal-today-circle{% endif %}">
+            {{ day.day }}
+          </div>
+        </div>
+        <div class="gcal-day-body">
+          {% for event in day_events %}
+            <a href="{{ event.url }}" class="gcal-event gcal-event-{{ event.type }}" title="{{ event.label }}">
+              {{ event.label }}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}
