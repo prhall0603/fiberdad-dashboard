@@ -4,6 +4,9 @@ set -e
 VM="paul@192.168.53.137"
 REMOTE_DIR="~/fiberdad-dashboard"
 
+echo "→ Removing legacy modules on VM..."
+ssh $VM "rm -rf $REMOTE_DIR/calendar/"
+
 echo "→ Syncing files to VM..."
 rsync -av --exclude='.git' --exclude='venv' --exclude='fiberdad.db' \
   --exclude='__pycache__' --exclude='*.pyc' --exclude='.env' \
