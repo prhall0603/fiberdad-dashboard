@@ -1,0 +1,47 @@
+<div class="panel net-widget">
+  <div class="panel-header">
+    <div class="panel-title">&#128187; Network — 192.168.53.x</div>
+    <a href="/network/" class="btn-ghost btn-xs">View all</a>
+  </div>
+  <div class="net-widget-stats">
+    <div class="nw-stat green">
+      <div class="nw-num">{{ up }}</div>
+      <div class="nw-lbl">Online</div>
+    </div>
+    <div class="nw-stat {% if down > 0 %}red{% else %}muted{% endif %}">
+      <div class="nw-num">{{ down }}</div>
+      <div class="nw-lbl">Offline</div>
+    </div>
+    <div class="nw-stat {% if high_risk > 0 %}red{% else %}muted{% endif %}">
+      <div class="nw-num">{{ high_risk }}</div>
+      <div class="nw-lbl">High Risk</div>
+    </div>
+  </div>
+  {% if devices %}
+  <div class="nw-device-list">
+    {% for d in devices %}
+    <div class="nw-device-row">
+      <span class="status-dot status-{{ d.status }}"></span>
+      <span class="nw-device-name">{{ d.label or d.hostname or d.ip }}</span>
+      <span class="nw-device-ip">{{ d.ip }}</span>
+      {% if d.risk_level in ['high', 'medium'] %}
+        <span class="risk-badge risk-{{ d.risk_level }}">{{ d.risk_level }}</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% if devices | length >= 6 %}
+    <div style="font-size:11px;color:#94a3b8;text-align:center;padding-top:4px">
+      <a href="/network/">See all devices…</a>
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div style="font-size:12px;color:#94a3b8;padding:8px 0">
+    No devices found. <a href="/network/">Run a scan</a>
+  </div>
+  {% endif %}
+  <div style="font-size:10px;color:#94a3b8;margin-top:8px">
+    {% if last_scan %}Last scan {{ last_scan.scanned_at.strftime('%I:%M %p') }}{% else %}Never scanned{% endif %}
+    {% if scanning %}&nbsp;<span style="color:#f59e0b">&#8635; scanning…</span>{% endif %}
+  </div>
+</div>

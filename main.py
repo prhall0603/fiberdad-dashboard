@@ -20,6 +20,13 @@ from social.routes import router as social_router
 from content.routes import router as content_router
 from social.auth import router as auth_router
 from week_calendar.routes import router as calendar_router
+from network.routes import router as network_router
+from api.auth import router as api_auth_router
+from api.crm import router as api_crm_router
+from api.dashboard import router as api_dashboard_router
+from api.social import router as api_social_router
+from api.content import router as api_content_router
+from api.network import router as api_network_router
 from social import service as social_service
 from templates_config import templates
 
@@ -37,6 +44,13 @@ app.include_router(social_router)
 app.include_router(content_router)
 app.include_router(auth_router)
 app.include_router(calendar_router)
+app.include_router(network_router)
+app.include_router(api_auth_router)
+app.include_router(api_crm_router)
+app.include_router(api_dashboard_router)
+app.include_router(api_social_router)
+app.include_router(api_content_router)
+app.include_router(api_network_router)
 
 
 @app.get("/", response_class=HTMLResponse)

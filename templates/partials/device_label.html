@@ -1,0 +1,15 @@
+<span class="device-name">{{ d.label or d.hostname or '—' }}</span>
+<button class="btn-ghost btn-xs"
+        onclick="this.closest('div').querySelector('form').style.display='flex'; this.style.display='none'">
+  &#9998;
+</button>
+<form method="post" action="/network/device/{{ d.id }}/label"
+      style="display:none;gap:4px"
+      hx-post="/network/device/{{ d.id }}/label"
+      hx-target="#label-{{ d.id }}"
+      hx-swap="innerHTML">
+  <input class="input-xs" type="text" name="label"
+         value="{{ d.label or '' }}"
+         placeholder="{{ d.hostname or d.ip }}">
+  <button class="btn-xs btn-primary" type="submit">Save</button>
+</form>

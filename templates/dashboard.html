@@ -46,6 +46,16 @@
   </div>
 </div>
 
+<!-- Network status widget (loads async) -->
+<div id="net-widget-container"
+     hx-get="/network/widget"
+     hx-trigger="load"
+     hx-swap="innerHTML">
+  <div class="panel net-widget" style="color:#94a3b8;font-size:11px;padding:16px">
+    Loading network status…
+  </div>
+</div>
+
 <div class="bottom-grid">
   <div class="panel">
     <div class="panel-title">Posts going out today</div>

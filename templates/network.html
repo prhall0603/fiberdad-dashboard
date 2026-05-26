@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Network Monitor — Fiber Dad{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Network Monitor</div>
+    <div class="page-subtitle">192.168.53.0/24 &mdash;
+      {% if last_scan %}
+        last scan {{ last_scan.scanned_at.strftime('%b %d %I:%M %p') }}
+        ({{ last_scan.duration_seconds }}s)
+      {% else %}
+        never scanned
+      {% endif %}
+    </div>
+  </div>
+  <form method="post" action="/network/scan">
+    <button class="btn-primary {% if scanning %}btn-scanning{% endif %}"
+            {% if scanning %}disabled{% endif %}>
+      {% if scanning %}
+        <span class="spin">&#8635;</span> Scanning…
+      {% else %}
+        &#128269; Scan Now
+      {% endif %}
+    </button>
+  </form>
+</div>
+
+<!-- Summary cards -->
+<div class="stats-grid net-stats">
+  <div class="stat-card green">
+    <div class="stat-label">Devices Online</div>
+    <div class="stat-value">{{ up }}</div>
+    <div class="stat-sub">on 192.168.53.x</div>
+  </div>
+  <div class="stat-card {% if down > 0 %}red{% else %}blue{% endif %}">
+    <div class="stat-label">Devices Offline</div>
+    <div class="stat-value">{{ down }}</div>
+    <div class="stat-sub">{% if down > 0 %}were previously up{% else %}all accounted for{% endif %}</div>
+  </div>
+  <div class="stat-card {% if high_risk > 0 %}red{% else %}green{% endif %}">
+    <div class="stat-label">High Risk</div>
+    <div class="stat-value">{{ high_risk }}</div>
+    <div class="stat-sub">open dangerous ports</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-label">Total Known</div>
+    <div class="stat-value">{{ devices | length }}</div>
+    <div class="stat-sub">tracked devices</div>
+  </div>
+</div>
+
+<!-- Security alerts -->
+{% if alerts %}
+<div class="panel net-alerts">
+  <div class="panel-title">&#x26A0; Security Alerts ({{ alerts | length }})</div>
+  {% for a in alerts %}
+  <div class="alert-row alert-{{ a.level }}">
+    <span class="risk-badge risk-{{ a.level }}">{{ a.level }}</span>
+    <span class="alert-host">{{ a.device.label or a.device.hostname or a.device.ip }}</span>
+    <span class="alert-ip">({{ a.device.ip }})</span>
+    <span class="alert-port">port {{ a.port }}/{{ a.service }}</span>
+    <span class="alert-desc">{{ a.description }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Device table -->
+<div class="panel">
+  <div class="panel-title">Devices</div>
+  {% if devices %}
+  <table class="net-table">
+    <thead>
+      <tr>
+        <th>Status</th>
+        <th>IP</th>
+        <th>Label / Hostname</th>
+        <th>MAC / Vendor</th>
+        <th>Open Ports</th>
+        <th>Risk</th>
+        <th>Last Seen</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in devices %}
+      <tr class="net-row {% if d.status == 'down' %}net-row-down{% endif %}">
+        <td>
+          <span class="status-dot status-{{ d.status }}"></span>
+          {{ d.status }}
+        </td>
+        <td class="net-ip">{{ d.ip }}</td>
+        <td>
+          <div id="label-{{ d.id }}">
+            {% include "partials/device_label.html" %}
+          </div>
+        </td>
+        <td class="net-meta">
+          {% if d.mac %}<div>{{ d.mac }}</div>{% endif %}
+          {% if d.vendor %}<div class="text-muted">{{ d.vendor }}</div>{% endif %}
+        </td>
+        <td>
+          {% if d.open_ports %}
+            {% set ports = d.open_ports | from_json %}
+            {% for p in ports %}
+              <span class="port-tag {% if p.port in [21,23,445,3389,5900,3306,1433] %}port-risky{% elif p.port in [22,80,443] %}port-safe{% else %}port-normal{% endif %}">
+                {{ p.port }}/{{ p.service or '?' }}
+              </span>
+            {% endfor %}
+          {% else %}
+            <span class="text-muted">none</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="risk-badge risk-{{ d.risk_level }}">{{ d.risk_level }}</span>
+        </td>
+        <td class="net-meta">
+          {% if d.last_seen %}{{ d.last_seen.strftime('%m/%d %H:%M') }}{% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="color:#94a3b8;text-align:center;padding:40px 0">
+    No devices scanned yet. Click <strong>Scan Now</strong> to discover your network.
+  </div>
+  {% endif %}
+</div>
+
+<!-- Auto-refresh while scanning -->
+{% if scanning %}
+<script>
+  setTimeout(() => location.reload(), 8000);
+</script>
+{% endif %}
+{% endblock %}

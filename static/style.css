@@ -939,6 +939,166 @@ body {
   vertical-align: middle;
 }
 
+/* ── Network Monitor ── */
+.net-stats { grid-template-columns: repeat(4, 1fr); }
+
+.net-alerts {
+  margin-bottom: 16px;
+  border-left: 3px solid #ef4444;
+}
+
+.alert-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.alert-row:last-child { border-bottom: none; }
+.alert-host { font-weight: 600; color: #0f172a; }
+.alert-ip   { color: #64748b; font-size: 11px; }
+.alert-port { font-family: monospace; color: #475569; }
+.alert-desc { color: #64748b; font-size: 11px; flex: 1; }
+
+.risk-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.risk-high    { background: #fee2e2; color: #b91c1c; }
+.risk-medium  { background: #fef3c7; color: #92400e; }
+.risk-low     { background: #dbeafe; color: #1d4ed8; }
+.risk-none    { background: #d1fae5; color: #065f46; }
+.risk-unknown { background: #f1f5f9; color: #64748b; }
+
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.status-up      { background: #10b981; }
+.status-down    { background: #ef4444; }
+.status-unknown { background: #94a3b8; }
+
+.net-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.net-table th {
+  text-align: left;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 6px 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.net-table td {
+  padding: 8px 8px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+}
+.net-table tr:last-child td { border-bottom: none; }
+.net-row-down td { color: #94a3b8; }
+.net-ip   { font-family: monospace; font-size: 12px; color: #374151; }
+.net-meta { font-size: 11px; color: #64748b; }
+.text-muted { color: #94a3b8; }
+
+.port-tag {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-family: monospace;
+  margin: 1px;
+  background: #f1f5f9;
+  color: #475569;
+}
+.port-risky  { background: #fee2e2; color: #b91c1c; }
+.port-safe   { background: #d1fae5; color: #065f46; }
+.port-normal { background: #f1f5f9; color: #475569; }
+
+.btn-primary {
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-primary:hover    { background: #2563eb; }
+.btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+.btn-scanning         { background: #f59e0b; }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.1s;
+}
+.btn-ghost:hover { background: #f1f5f9; }
+.btn-xs { padding: 2px 6px; font-size: 11px; }
+.input-xs {
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 12px;
+  width: 140px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { display: inline-block; animation: spin 1s linear infinite; }
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+/* ── Network dashboard widget ── */
+.net-widget { margin-bottom: 16px; }
+
+.net-widget-stats {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+.nw-stat { text-align: center; }
+.nw-num  { font-size: 22px; font-weight: 700; line-height: 1; }
+.nw-lbl  { font-size: 10px; color: #64748b; margin-top: 2px; }
+.nw-stat.green .nw-num { color: #10b981; }
+.nw-stat.red   .nw-num { color: #ef4444; }
+.nw-stat.muted .nw-num { color: #94a3b8; }
+
+.nw-device-list { display: flex; flex-direction: column; gap: 4px; }
+.nw-device-row  {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 3px 0;
+}
+.nw-device-name { flex: 1; color: #374151; font-weight: 500; }
+.nw-device-ip   { font-family: monospace; font-size: 11px; color: #94a3b8; }
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .sidebar { width: 56px; }
@@ -946,4 +1106,7 @@ body {
   .nav-link { padding: 10px; text-align: center; }
   .stats-grid { grid-template-columns: 1fr 1fr; }
   .bottom-grid { grid-template-columns: 1fr; }
+  .net-stats { grid-template-columns: 1fr 1fr; }
+  .net-table th:nth-child(4),
+  .net-table td:nth-child(4) { display: none; }
 }
