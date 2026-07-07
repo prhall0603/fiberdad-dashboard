@@ -13,6 +13,16 @@ class Settings:
     # Token encryption
     encryption_key: str = os.getenv("ENCRYPTION_KEY", "")
 
+    # Mobile API auth (JWT)
+    jwt_secret: str = (
+        os.getenv("JWT_SECRET", "")
+        or os.getenv("ENCRYPTION_KEY", "")
+        or "dev-insecure-jwt-secret-change-me"
+    )
+    jwt_expire_minutes: int = int(os.getenv("JWT_EXPIRE_MINUTES", str(60 * 24 * 30)))
+    api_username: str = os.getenv("API_USERNAME", "fiberdad")
+    api_password: str = os.getenv("API_PASSWORD", "")
+
     # Platform credentials
     facebook_app_id: str = os.getenv("FACEBOOK_APP_ID", "")
     facebook_app_secret: str = os.getenv("FACEBOOK_APP_SECRET", "")
